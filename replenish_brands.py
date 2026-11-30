@@ -20,8 +20,55 @@ EMAIL_REGEX = re.compile(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")
 IGNORE_DOMAINS = ("sentry.io", "wixpress.com", "shopify.com", "example.com", "klaviyo.com")
 IGNORE_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif", ".css", ".js")
 
-# Expandable pool of active microbrands & independents
+# Expandable pool of heritage, luxury, and independent watch brands
 BRAND_POOL = [
+    # Big Heritage & Entry-Luxury Brands
+    ("Tissot", "Switzerland", "tissotwatches.com", ""),
+    ("Hamilton", "Switzerland", "hamiltonwatch.com", ""),
+    ("Longines", "Switzerland", "longines.com", ""),
+    ("Oris", "Switzerland", "oris.ch", ""),
+    ("Nomos Glashütte", "Germany", "nomos-glashuette.com", ""),
+    ("Sinn Spezialuhren", "Germany", "sinn.de", ""),
+    ("Junghans", "Germany", "junghans.de", ""),
+    ("Seiko", "Japan", "seikowatches.com", ""),
+    ("Citizen", "Japan", "citizenwatch-global.com", ""),
+    ("Orient Watch", "Japan", "orient-watch.com", ""),
+    ("Mido", "Switzerland", "midowatches.com", ""),
+    ("Certina", "Switzerland", "certina.com", ""),
+    ("Rado", "Switzerland", "rado.com", ""),
+    ("Frederique Constant", "Switzerland", "frederiqueconstant.com", ""),
+    ("Maurice Lacroix", "Switzerland", "mauricelacroix.com", ""),
+    ("Baume & Mercier", "Switzerland", "baume-et-mercier.com", ""),
+    ("Doxa", "Switzerland", "doxawatches.com", ""),
+    ("Bell & Ross", "France", "bellross.com", ""),
+    ("Titoni", "Switzerland", "titoni.ch", ""),
+
+    # Luxury & Ultra-Luxury Brands
+    ("Tudor", "Switzerland", "tudorwatch.com", ""),
+    ("Omega", "Switzerland", "omegawatches.com", ""),
+    ("TAG Heuer", "Switzerland", "tagheuer.com", ""),
+    ("Breitling", "Switzerland", "breitling.com", ""),
+    ("IWC Schaffhausen", "Switzerland", "iwc.com", ""),
+    ("Zenith", "Switzerland", "zenith-watches.com", ""),
+    ("Jaeger-LeCoultre", "Switzerland", "jaeger-lecoultre.com", ""),
+    ("Panerai", "Italy", "panerai.com", ""),
+    ("Hublot", "Switzerland", "hublot.com", ""),
+    ("Blancpain", "Switzerland", "blancpain.com", ""),
+    ("Breguet", "Switzerland", "breguet.com", ""),
+    ("Chopard", "Switzerland", "chopard.com", ""),
+    ("Girard-Perregaux", "Switzerland", "girard-perregaux.com", ""),
+    ("Ulysse Nardin", "Switzerland", "ulysse-nardin.com", ""),
+    ("Glashütte Original", "Germany", "glashuette-original.com", ""),
+    ("A. Lange & Söhne", "Germany", "alange-soehne.com", ""),
+    ("Vacheron Constantin", "Switzerland", "vacheron-constantin.com", ""),
+    ("Audemars Piguet", "Switzerland", "audemarspiguet.com", ""),
+    ("Patek Philippe", "Switzerland", "patek.com", ""),
+    ("H. Moser & Cie", "Switzerland", "h-moser.com", "Edouard"),
+    ("MB&F", "Switzerland", "mbandf.com", "Max"),
+    ("F.P. Journe", "Switzerland", "fpjourne.com", ""),
+    ("Richard Mille", "Switzerland", "richardmille.com", ""),
+
+    # Microbrands & Independents
     ("Baltic", "France", "baltic-watches.com", "Etienne"),
     ("Nodus", "USA", "noduswatches.com", "Wesley"),
     ("Halios", "Canada", "halioswatches.com", "Jason"),
@@ -35,7 +82,6 @@ BRAND_POOL = [
     ("Yema", "France", "yema.com", ""),
     ("Charlie Paris", "France", "charlie-paris.com", "Adrien"),
     ("Lip", "France", "lip.fr", ""),
-    ("Baltic", "France", "baltic-watches.com", "Etienne"),
     ("Vario", "Singapore", "vario.sg", "Ivan"),
     ("Boldr Supply Co", "Singapore", "boldrsupply.co", "Leon"),
     ("Namica", "Japan", "namicawatches.com", ""),
@@ -43,7 +89,6 @@ BRAND_POOL = [
     ("Knot", "Japan", "en.knot-designs.com", ""),
     ("Weiss Watch Company", "USA", "weisswatchcompany.com", "Cameron"),
     ("Astor+Banks", "USA", "astorandbanks.com", "Andrew"),
-    ("Nodus", "USA", "noduswatches.com", "Wesley"),
     ("Jack Mason", "USA", "jackmasonbrand.com", "Peter"),
     ("DuFrane Watches", "USA", "dufranewatches.com", "Steven"),
     ("NTH Watches", "USA", "nthwatches.com", ""),
@@ -51,7 +96,6 @@ BRAND_POOL = [
     ("Scurfa Watches", "United Kingdom", "scurfawatches.com", "Paul"),
     ("Clemence Watches", "United Kingdom", "clemencewatches.com", "Tom"),
     ("Fears Watches", "United Kingdom", "fearswatches.com", "Nicholas"),
-    ("Studio Underd0g", "United Kingdom", "underd0g.com", "Richard"),
     ("Mr Jones Watches", "United Kingdom", "mrjoneswatches.com", "Crispin"),
     ("Paulin Watches", "Scotland, UK", "paulinwatches.com", ""),
     ("Laco", "Germany", "laco.de", ""),
@@ -138,7 +182,7 @@ def scrape_site(website: str) -> tuple[str, str]:
     cleaned = clean_emails(found)
     blurb = blurb.replace("\n", " ").strip()[:280]
     if not blurb or "cookie" in blurb.lower():
-        blurb = "Independent watchmaking microbrand."
+        blurb = "Mechanical watchmaking brand."
     return (cleaned[0] if cleaned else ""), blurb
 
 
@@ -192,7 +236,15 @@ def main() -> None:
         time.sleep(0.5)
 
     if new_rows:
+        needs_newline = False
+        if os.path.exists(CSV_FILE) and os.path.getsize(CSV_FILE) > 0:
+            with open(CSV_FILE, "rb") as f:
+                f.seek(-1, os.SEEK_END)
+                needs_newline = f.read(1) != b"\n"
+
         with open(CSV_FILE, "a", newline="", encoding="utf-8") as f:
+            if needs_newline:
+                f.write("\n")
             writer = csv.DictWriter(
                 f, fieldnames=["brand_name", "country", "website", "email", "brand_blurb", "founder_name"]
             )
