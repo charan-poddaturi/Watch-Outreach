@@ -1,12 +1,12 @@
 name: Daily Watch Outreach
 
 on:
-  workflow_dispatch: # Lets you trigger it manually from your phone anytime
+  workflow_dispatch:
   schedule:
-    - cron: '30 3 * * *' # Runs automatically every day at 9:00 AM IST
+    - cron: '30 3 * * *'
 
 permissions:
-  contents: write # Needed to save sent_log.txt after each run
+  contents: write
 
 jobs:
   send-emails:
@@ -21,7 +21,10 @@ jobs:
           python-version: '3.12'
 
       - name: Install dependencies
-        run: pip install google-genai
+        run: pip install google-genai requests beautifulsoup4
+
+      - name: Auto-replenish brands if running low
+        run: python replenish_brands.py
 
       - name: Run drip sender
         env:
@@ -29,10 +32,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python drip_sender.py
 
-      - name: Save sent_log.txt
+      - name: Save progress
         run: |
           git config --global user.name "GitHub Action"
           git config --global user.email "action@github.com"
-          git add sent_log.txt
-          git diff --staged --quiet || git commit -m "Update sent_log.txt"
+          git add sent_log.txt brands_enriched.csv
+          git diff --staged --quiet || git commit -m "Update outreach progress and brands"
           git push
